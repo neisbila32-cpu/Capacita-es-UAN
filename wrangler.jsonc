@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "capacitacoes-uan",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-06",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "assets": {
+    "directory": "./dist",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "capacitacoes-uan",
+      "database_id": "4d469e64-b3b4-45e7-8d9b-6ebda786d7ff",
+      "migrations_dir": "./migrations"
+    }
+  ]
+}
