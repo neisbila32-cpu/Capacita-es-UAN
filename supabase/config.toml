@@ -1,0 +1,3 @@
+project_id = "capacitacoes-uan"
+[functions.capacitacoes]
+verify_jwt = false

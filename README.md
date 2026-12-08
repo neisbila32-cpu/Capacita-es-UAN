@@ -1,2 +1,3 @@
-# Capacita-es-UAN
-Sistema de capacitações para uma unidade de alimentação e nutrição
+# Capacitações UAN
+
+Versão candidata para GitHub Pages e Supabase. Consulte [LEIA-ME.md](LEIA-ME.md) para instalação, segurança e testes.

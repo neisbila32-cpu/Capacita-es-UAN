@@ -62,10 +62,15 @@ function programOrigin(theme: Theme) {
   return <span className={`origin ${theme.source}`}>{sources[theme.source]}</span>;
 }
 
+let accessCode = "";
 async function request(action?: Action): Promise<WorkspaceData> {
-  const response = await fetch("/api/capacitacoes", action ? {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(action),
-  } : { cache: "no-store" });
+  const url = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, "");
+  if (!url) throw new Error("Configure VITE_SUPABASE_URL no GitHub antes de publicar.");
+  const headers = { "Content-Type": "application/json", ...(accessCode ? { "X-UAN-Code": accessCode } : {}) };
+  const response = await fetch(`${url}/functions/v1/capacitacoes`, action ? {
+    method: "POST", headers, body: JSON.stringify(action),
+  } : { headers, cache: "no-store" });
+  if (response.status === 401) accessCode = "";
   const result = await response.json().catch(() => null) as (WorkspaceData & { error?: string }) | null;
   if (!response.ok || !result) {
     throw Object.assign(new Error(result?.error || "Não foi possível acessar os registros. Tente novamente."), {
@@ -434,10 +439,10 @@ export default function Dashboard() {
           : view === "como-usar" ? <UsageGuide onNavigate={navigate} />
           : loading ? <div className="panel" role="status"><Empty icon={<Clock3 size={24} />} title="Carregando capacitações" /></div>
           : loadError ? <div className="panel"><Empty icon={<TriangleAlert size={24} />}
-            title={loadError.needsSignIn ? "Entre para acessar seus registros" : "Registros indisponíveis"}
-            description={loadError.needsSignIn ? undefined : loadError.message}
+            title={loadError.needsSignIn ? "Código de acesso da unidade" : "Registros indisponíveis"}
+            description={loadError.message}
             action={loadError.needsSignIn
-              ? <button className="button primary" onClick={() => window.location.reload()}>Entrar novamente</button>
+              ? <button className="button primary" onClick={() => { const code = window.prompt("Informe o código compartilhado da unidade."); if (code) { accessCode = code; load(); } }}>Informar código</button>
               : <button className="button" onClick={load}>Tentar novamente</button>} /></div>
           : view === "relatorios" ? <TrainingReports key={reportSession} data={data} today={today} initialSession={reportSession} />
           : showBoard ? <DeadlineBoard rows={nextItems} today={today} onDetails={setDetail} onSchedule={() => navigate("cronograma")}

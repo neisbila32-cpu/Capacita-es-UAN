@@ -11,7 +11,7 @@ import type { ReportQuery } from "@/lib/training-report";
 type ReadyReport = { pdf: Blob; filename: string; url: string; count: number };
 
 async function loadFont(weight: "regular" | "bold") {
-  const response = await fetch(`/fonts/noto-sans-${weight}.ttf`);
+  const response = await fetch(`${import.meta.env.BASE_URL}fonts/noto-sans-${weight}.ttf`);
   if (!response.ok) throw new Error("Fonte do relatório indisponível.");
   return response.arrayBuffer();
 }
